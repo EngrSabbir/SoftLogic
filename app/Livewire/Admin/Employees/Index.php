@@ -7,10 +7,19 @@ use App\Models\Employee;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
 use Livewire\Attributes\Computed;
+use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
 {
     use WithPagination, WithoutUrlPagination;
+
+    public function mount(): void
+    {
+        // Only admin and HR admin can access employees list
+        if (!Auth::user()->isHrAdmin()) {
+            abort(403, 'Unauthorized access to employees management.');
+        }
+    }
 
     #[Computed]
     public function employees()
@@ -20,6 +29,12 @@ class Index extends Component
 
     public function delete($id): void
     {
+        // Only admin and HR admin can delete employees
+        if (!Auth::user()->isHrAdmin()) {
+            session()->flash('error', 'You do not have permission to delete employees.');
+            return;
+        }
+
         Employee::inCompany()->where('id', $id)->delete();
         session()->flash('success', 'Employee deleted successfully.');
     }

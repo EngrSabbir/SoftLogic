@@ -33,6 +33,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('authorize.role:employee')
         ->name('employee.dashboard');
 
+    // Employee Profile - Can only edit own information
+    Route::get('/employee/profile', Admin\Employees\Profile::class)
+        ->middleware('authorize.role:employee')
+        ->name('employee.profile');
+
     // User Management Routes (Super Admin only)
     Route::middleware('authorize.role:admin')->prefix('users')->name('users.')->group(function () {
         Route::get('/', Admin\Users\Index::class)->name('index');

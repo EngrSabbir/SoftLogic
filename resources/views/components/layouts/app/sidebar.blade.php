@@ -16,68 +16,80 @@
                     <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
                 </flux:navlist.group>
 
-                <!-- Super Admin & Admin Only -->
-                @if (auth()->user()->isAdmin())
-                    <flux:navlist.group expandable :heading="__('Users')" class="grid">
-                        <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.index')" wire:navigate>{{ __('List of Users') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('users.create')" :current="request()->routeIs('users.create')" wire:navigate>{{ __('Add User') }}</flux:navlist.item>
+                <!-- Employee Only Features -->
+                @if (auth()->user()->isEmployee())
+                    <flux:navlist.group expandable :heading="__('My Information')" class="grid">
+                        <flux:navlist.item icon="user" :href="route('employee.profile')" :current="request()->routeIs('employee.profile')" wire:navigate>{{ __('My Profile') }}</flux:navlist.item>
                     </flux:navlist.group>
 
-                    <flux:navlist.group expandable :heading="__('Companies')" class="grid">
-                        <flux:navlist.item icon="building-office" :href="route('companies.index')" :current="request()->routeIs('companies.index')" wire:navigate>{{ __('List of Company') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('companies.create')" :current="request()->routeIs('companies.create')" wire:navigate>{{ __('Add Company') }}</flux:navlist.item>
+                    <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">
+                        <flux:navlist.item icon="list-bullet" :href="route('leave-requests.index')" :current="request()->routeIs('leave-requests.index')" wire:navigate>{{ __('My Leave Requests') }}</flux:navlist.item>
+                        <flux:navlist.item icon="calendar-days" :href="route('leave-balances.index')" :current="request()->routeIs('leave-balances.index')" wire:navigate>{{ __('Leave Balance') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                @else
+                    <!-- Super Admin & Admin Only -->
+                    @if (auth()->user()->isAdmin())
+                        <flux:navlist.group expandable :heading="__('Users')" class="grid">
+                            <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.index')" wire:navigate>{{ __('List of Users') }}</flux:navlist.item>
+                            <flux:navlist.item icon="plus-circle" :href="route('users.create')" :current="request()->routeIs('users.create')" wire:navigate>{{ __('Add User') }}</flux:navlist.item>
+                        </flux:navlist.group>
+
+                        <flux:navlist.group expandable :heading="__('Companies')" class="grid">
+                            <flux:navlist.item icon="building-office" :href="route('companies.index')" :current="request()->routeIs('companies.index')" wire:navigate>{{ __('List of Company') }}</flux:navlist.item>
+                            <flux:navlist.item icon="plus-circle" :href="route('companies.create')" :current="request()->routeIs('companies.create')" wire:navigate>{{ __('Add Company') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
+
+                    <!-- All Roles (Except Employee) -->
+                    <flux:navlist.group expandable :heading="__('Employees')" class="grid">
+                        <flux:navlist.item icon="users" :href="route('employees.index')" :current="request()->routeIs('employees.index')" wire:navigate>{{ __('List of Employees') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('employees.create')" :current="request()->routeIs('employees.create')" wire:navigate>{{ __('Add Employee') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
+                    <flux:navlist.group expandable :heading="__('Departments')" class="grid">
+                        <flux:navlist.item icon="briefcase" :href="route('departments.index')" :current="request()->routeIs('departments.index')" wire:navigate>{{ __('List of Departments') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('departments.create')" :current="request()->routeIs('departments.create')" wire:navigate>{{ __('Add Department') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
+                    <flux:navlist.group expandable :heading="__('Designations')" class="grid">
+                        <flux:navlist.item icon="tag" :href="route('designations.index')" :current="request()->routeIs('designations.index')" wire:navigate>{{ __('List of Designations') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('designations.create')" :current="request()->routeIs('designations.create')" wire:navigate>{{ __('Add Designation') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
+                    <flux:navlist.group expandable :heading="__('Contracts')" class="grid">
+                        <flux:navlist.item icon="document-text" :href="route('contracts.index')" :current="request()->routeIs('contracts.index')" wire:navigate>{{ __('List of Contracts') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('contracts.create')" :current="request()->routeIs('contracts.create')" wire:navigate>{{ __('Add Contract') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
+                    <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
+                        <flux:navlist.item icon="banknotes" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('Payroll List') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.show')" wire:navigate>{{ __('Generate Payroll') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
+                    <!-- HR Admin Only -->
+                    @if (auth()->user()->isHrAdmin())
+                        <flux:navlist.group expandable :heading="__('Shifts')" class="grid">
+                            <flux:navlist.item icon="clock" :href="route('shifts.index')" :current="request()->routeIs('shifts.index')" wire:navigate>{{ __('List of Shifts') }}</flux:navlist.item>
+                            <flux:navlist.item icon="plus-circle" :href="route('shifts.create')" :current="request()->routeIs('shifts.create')" wire:navigate>{{ __('Add Shift') }}</flux:navlist.item>
+                        </flux:navlist.group>
+
+                        <flux:navlist.group expandable :heading="__('Shift Assignments')" class="grid">
+                            <flux:navlist.item icon="user-group" :href="route('shift-assignments.index')" :current="request()->routeIs('shift-assignments.index')" wire:navigate>{{ __('List Assignments') }}</flux:navlist.item>
+                            <flux:navlist.item icon="plus-circle" :href="route('shift-assignments.create')" :current="request()->routeIs('shift-assignments.create')" wire:navigate>{{ __('Assign Shift') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
+
+                    <!-- Leave Management -->
+                    <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">
+                        @if (auth()->user()->isHrAdmin())
+                            <flux:navlist.item icon="calendar-days" :href="route('leave-types.index')" :current="request()->routeIs('leave-types.index')" wire:navigate>{{ __('Leave Types') }}</flux:navlist.item>
+                        @endif
+                        <flux:navlist.item icon="list-bullet" :href="route('leave-requests.index')" :current="request()->routeIs('leave-requests.index')" wire:navigate>{{ __('Leave Requests') }}</flux:navlist.item>
+                        @if (auth()->user()->isHrAdmin())
+                            <flux:navlist.item icon="chart-bar" :href="route('leave-balances.index')" :current="request()->routeIs('leave-balances.index')" wire:navigate>{{ __('Leave Balances') }}</flux:navlist.item>
+                        @endif
                     </flux:navlist.group>
                 @endif
-
-                <!-- All Roles -->
-                <flux:navlist.group expandable :heading="__('Employees')" class="grid">
-                    <flux:navlist.item icon="users" :href="route('employees.index')" :current="request()->routeIs('employees.index')" wire:navigate>{{ __('List of Employees') }}</flux:navlist.item>
-                    <flux:navlist.item icon="plus-circle" :href="route('employees.create')" :current="request()->routeIs('employees.create')" wire:navigate>{{ __('Add Employee') }}</flux:navlist.item>
-                </flux:navlist.group>
-
-                <flux:navlist.group expandable :heading="__('Departments')" class="grid">
-                    <flux:navlist.item icon="briefcase" :href="route('departments.index')" :current="request()->routeIs('departments.index')" wire:navigate>{{ __('List of Departments') }}</flux:navlist.item>
-                    <flux:navlist.item icon="plus-circle" :href="route('departments.create')" :current="request()->routeIs('departments.create')" wire:navigate>{{ __('Add Department') }}</flux:navlist.item>
-                </flux:navlist.group>
-
-                <flux:navlist.group expandable :heading="__('Designations')" class="grid">
-                    <flux:navlist.item icon="tag" :href="route('designations.index')" :current="request()->routeIs('designations.index')" wire:navigate>{{ __('List of Designations') }}</flux:navlist.item>
-                    <flux:navlist.item icon="plus-circle" :href="route('designations.create')" :current="request()->routeIs('designations.create')" wire:navigate>{{ __('Add Designation') }}</flux:navlist.item>
-                </flux:navlist.group>
-
-                <flux:navlist.group expandable :heading="__('Contracts')" class="grid">
-                    <flux:navlist.item icon="document-text" :href="route('contracts.index')" :current="request()->routeIs('contracts.index')" wire:navigate>{{ __('List of Contracts') }}</flux:navlist.item>
-                    <flux:navlist.item icon="plus-circle" :href="route('contracts.create')" :current="request()->routeIs('contracts.create')" wire:navigate>{{ __('Add Contract') }}</flux:navlist.item>
-                </flux:navlist.group>
-
-                <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
-                    <flux:navlist.item icon="banknotes" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('Payroll List') }}</flux:navlist.item>
-                    <flux:navlist.item icon="plus-circle" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.show')" wire:navigate>{{ __('Generate Payroll') }}</flux:navlist.item>
-                </flux:navlist.group>
-
-                <!-- HR Admin Only -->
-                @if (auth()->user()->isHrAdmin())
-                    <flux:navlist.group expandable :heading="__('Shifts')" class="grid">
-                        <flux:navlist.item icon="clock" :href="route('shifts.index')" :current="request()->routeIs('shifts.index')" wire:navigate>{{ __('List of Shifts') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('shifts.create')" :current="request()->routeIs('shifts.create')" wire:navigate>{{ __('Add Shift') }}</flux:navlist.item>
-                    </flux:navlist.group>
-
-                    <flux:navlist.group expandable :heading="__('Shift Assignments')" class="grid">
-                        <flux:navlist.item icon="user-group" :href="route('shift-assignments.index')" :current="request()->routeIs('shift-assignments.index')" wire:navigate>{{ __('List Assignments') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('shift-assignments.create')" :current="request()->routeIs('shift-assignments.create')" wire:navigate>{{ __('Assign Shift') }}</flux:navlist.item>
-                    </flux:navlist.group>
-                @endif
-
-                <!-- Leave Management -->
-                <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">
-                    @if (auth()->user()->isHrAdmin())
-                        <flux:navlist.item icon="calendar-days" :href="route('leave-types.index')" :current="request()->routeIs('leave-types.index')" wire:navigate>{{ __('Leave Types') }}</flux:navlist.item>
-                    @endif
-                    <flux:navlist.item icon="list-bullet" :href="route('leave-requests.index')" :current="request()->routeIs('leave-requests.index')" wire:navigate>{{ __('Leave Requests') }}</flux:navlist.item>
-                    @if (auth()->user()->isHrAdmin())
-                        <flux:navlist.item icon="chart-bar" :href="route('leave-balances.index')" :current="request()->routeIs('leave-balances.index')" wire:navigate>{{ __('Leave Balances') }}</flux:navlist.item>
-                    @endif
-                </flux:navlist.group>
 
                 @if (session('error'))
                     <p class="text-red-500 text-sm">{{ session('error') }}</p>
