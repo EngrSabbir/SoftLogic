@@ -86,6 +86,7 @@
             </flux:navlist>
             <flux:spacer />
 
+            @if(auth()->user()->role === 'super_admin')
             <flux:dropdown>
                 <flux:profile
                     :name="App\Models\Company::find(session('company_id'))->name ?? 'No Company Selected'"
@@ -111,6 +112,15 @@
                     @endforelse
                 </flux:menu>
             </flux:dropdown>
+            @else
+            <div class="px-4 py-3 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
+                <p class="text-xs text-slate-600 dark:text-zinc-400 uppercase tracking-wide mb-1">Current Company</p>
+                <p class="font-semibold text-slate-900 dark:text-white">
+                    {{ App\Models\Company::find(session('company_id'))->name ?? 'No Company Selected' }}
+                </p>
+                <p class="text-xs text-slate-500 dark:text-zinc-500 mt-1">Only Super Admin can switch companies</p>
+            </div>
+            @endif
 
 
             <!-- Desktop User Menu -->
