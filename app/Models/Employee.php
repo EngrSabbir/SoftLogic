@@ -89,5 +89,33 @@ class Employee extends Model
 
     }
 
+    // Get shift assignments for this employee
+    public function shiftAssignments(): HasMany
+    {
+        return $this->hasMany(ShiftAssignment::class);
+    }
 
+    // Get leave requests for this employee
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
+    // Get leave balances for this employee
+    public function leaveBalances(): HasMany
+    {
+        return $this->hasMany(LeaveBalance::class);
+    }
+
+    // Get check-in/check-out records for this employee
+    public function checkInOuts(): HasMany
+    {
+        return $this->hasMany(CheckInOut::class);
+    }
+
+    // Get today's check-in/check-out record
+    public function todayCheckInOut()
+    {
+        return $this->checkInOuts()->today()->first();
+    }
 }

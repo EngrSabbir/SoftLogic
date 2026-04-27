@@ -10,16 +10,21 @@ use App\Models\Contract;
 class Index extends Component
 {
     use WithPagination, WithoutUrlPagination;
+
     public $search = '';
+
     public function delete($id): void
     {
-        $contract = Contract::find($id)->delete();
+        Contract::findOrFail($id)->delete();
         session()->flash('success', 'Contract deleted successfully.');
     }
+
     public function render()
     {
         return view('livewire.admin.contracts.index', [
-            'contacts'=>Contract::inCompany()->searchByEmployee($this->search)->paginate(10),
+            'contracts' => Contract::inCompany()
+                ->searchByEmployee($this->search)
+                ->paginate(10),
         ]);
     }
 }

@@ -2,73 +2,36 @@
 
 namespace App\Livewire\Admin\Payrolls;
 
-use App\Models\Employee;
-use App\Models\Payroll;
-use Carbon\Carbon;
 use Livewire\Component;
-use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\Session;
-
+use App\Models\Payroll;
 
 class Index extends Component
 {
-    use WithPagination, WithoutUrlPagination;
-    public $monthYear;
+    use WithPagination;
 
-    public function rules()
+    public $search = '';
+
+    public function updatingSearch()
     {
-        return [
-            'monthYear' => 'required',
-        ];
+        $this->resetPage();
     }
-    public function payrollGenerate(): void
+
+    public function delete($id)
     {
-        $this->validate();
-        $date = Carbon::parse($this->monthYear);
-        if (Payroll::inCompany()->where('month', $date->format('m'))->where('year', $date->format('Y'))->exists()) {
-            $this->addError('monthYear', 'Payroll for the selected month and year already exists.');
-            return;
-        } else {
-            $payroll = new Payroll();
-            $payroll->month = $date->format('m');
-            $payroll->year = $date->format('Y');
-            $payroll->company_id = 'company_id';
-            $payroll->save();
-            foreach (Employee::inCompany()->get() as $employee) {
-                $conttract = $employee->getActiveContract($date->startOfMonth(), $date->endOfMonth()->toDateString());
-                if ($conttract) {
-                    $payroll->salaries()->create([
-                        'employee_id' => $employee->id,
-                        'gross_salary' => $conttract->getTotalEarnings(date('Y-m')),
-                    ]);
-                }
-            }
-            Session::flash('success', 'Payroll generated successfully.');
-        }
+        Payroll::findOrFail($id)->delete();
+        session()->flash('success', 'Payroll deleted successfully.');
     }
-    public function updatepayrolls($id): void
-    {
-        $payroll = Payroll::inCompany()->find($id);
-        $payroll->salaries()->delete();
-        foreach (Employee::inCompany()->get() as $employee) {
-            $contract = $employee->getActiveContract(start_date:$payroll->year.'-'.$payroll->month.'-01', end_date:Carbon::parse($payroll->year.'-'.$payroll->month.'-01')->endOfMonth()->toDateString());
-            if ($contract) {
-                $payroll->salaries()->create([
-                    'employee_id' => $employee->id,
-                    'gross_salary' => $contract->getTotalEarnings(date(format: 'Y-m')),
-                ]);
-            }
-            Session::flash('success', 'Payroll updated successfully.');
-        }
-    }
+
     public function render()
     {
-        return view('livewire.admin.payrolls.index', [
-            'payrolls' => Payroll::inCompany()
-                ->orderBy('year', 'desc')
-                ->orderBy('month', 'desc')
-                ->paginate(10),
-        ]);
+        $payrolls = Payroll::with('employee')
+            ->whereHas('employee', function ($q) {
+                $q->where('name', 'like', '%' . $this->search . '%');
+            })
+            ->latest()
+            ->paginate(10);
+
+        return view('livewire.admin.payrolls.index', compact('payrolls'));
     }
 }

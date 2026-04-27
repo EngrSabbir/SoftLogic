@@ -23,6 +23,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'is_active',
     ];
 
     /**
@@ -47,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -65,5 +68,52 @@ class User extends Authenticatable
     public function companies()
     {
         return $this->belongsToMany(Company::class,'company_user');
+    }
+
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'email', 'email');
+    }
+
+    public function getRoleLabel(): string
+    {
+        return match($this->role) {
+            'super_admin' => 'Super Admin',
+            'admin' => 'Admin',
+            'hr_admin' => 'HR Admin',
+            'employee' => 'Employee',
+            default => 'Unknown',
+        };
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['super_admin', 'admin']);
+    }
+
+    public function isHrAdmin(): bool
+    {
+        return in_array($this->role, ['super_admin', 'admin', 'hr_admin']);
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->role === 'employee';
+    }
+
+    public function hasAccess($permission): bool
+    {
+        return match($this->role) {
+            'super_admin' => true,
+            'admin' => in_array($permission, ['admin', 'hr_admin', 'employee']),
+            'hr_admin' => in_array($permission, ['hr_admin', 'employee']),
+            'employee' => $permission === 'employee',
+            default => false,
+        };
     }
 }

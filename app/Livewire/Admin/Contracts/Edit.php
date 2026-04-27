@@ -4,53 +4,49 @@ namespace App\Livewire\Admin\Contracts;
 
 use Livewire\Component;
 use App\Models\Contract;
-use App\Models\Department;
-use App\Models\Employee;
-use Illuminate\Support\Facades\Session;
 
 class Edit extends Component
 {
-    public $contract;
-    public $search = '';
-    public $department_id;
-    public function rules(): array
-    {
-        return [
-            'contract.employee_id' => 'required',
-            'contract.department_id' => 'nullable|exists:departments,id',
-            'contract.start_date' => 'required|date',
-            'contract.end_date' => 'nullable|date|after_or_equal:contract.start_date',
-            'contract.rate_type' => 'required|numeric|min:0',
-            'contract.rate' => 'required|numeric|min:0',
-        ];
-    }
+    public Contract $contract;
+
+    public $type;
+    public $start_date;
+    public $end_date;
+    public $status;
+
     public function mount($id)
     {
-        $this->contract = Contract::find($id);
-        $this->search = $this->contract->employee->name;
-        $this->department_id = $this->contract->department_id;
+        $this->contract = Contract::findOrFail($id);
+
+        $this->type = $this->contract->type;
+        $this->start_date = $this->contract->start_date;
+        $this->end_date = $this->contract->end_date;
+        $this->status = $this->contract->status;
     }
-    public function selectEmployee($id): void
+
+    public function update()
     {
-        $this->contract->employee_id = $id;
-        $this->search = $this->contract->employee->name;
+        $this->validate([
+            'type' => 'required|string|max:255',
+            'start_date' => 'required|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'status' => 'required',
+        ]);
+
+        $this->contract->update([
+            'type' => $this->type,
+            'start_date' => $this->start_date,
+            'end_date' => $this->end_date,
+            'status' => $this->status,
+        ]);
+
+        session()->flash('success', 'Contract updated successfully.');
+
+        return redirect()->route('contracts.index');
     }
-    public function save(): void
-    {
-        $this->validate();
-        $this->contract->save();
-        Session::flash('success', 'Contract edited successfully.');
-        $this->redirectIntended(route('contracts.index'));
-    }
+
     public function render()
     {
-        $Employees = Employee::inCompany()->searchByName($this->search)->get();
-        $departments = Department::inCompany()->get();
-        $desginations = $this->department_id ? Department::find($this->department_id):collect();
-        return view('livewire.admin.contracts.edit', [
-            'employees' => $Employees,
-            'departments' => $departments,
-            'designations' => $desginations,
-        ]);
+        return view('livewire.admin.contracts.edit');
     }
 }

@@ -4,53 +4,43 @@ namespace App\Livewire\Admin\Contracts;
 
 use Livewire\Component;
 use App\Models\Contract;
-use App\Models\Department;
-use App\Models\Designation;
 use App\Models\Employee;
-use Illuminate\Support\Facades\Session;
-
 
 class Create extends Component
 {
-    public $contract;
-    public $search = '';
-    public $department_id;
-    public function rules(): array
+    public $employee_id;
+    public $type;
+    public $start_date;
+    public $end_date;
+    public $status = 'active';
+
+    public function store()
     {
-        return [
-            'contract.employee_id' => 'required',
-            'contract.department_id' => 'nullable|exists:departments,id',
-            'contract.start_date' => 'required|date',
-            'contract.end_date' => 'nullable|date|after_or_equal:contract.start_date',
-            'contract.rate_type' => 'required|numeric|min:0',
-            'contract.rate' => 'required|numeric|min:0',
-        ];
+        $this->validate([
+            'employee_id' => 'required|exists:employees,id',
+            'type' => 'required|string|max:255',
+            'start_date' => 'required|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'status' => 'required',
+        ]);
+
+        Contract::create([
+            'employee_id' => $this->employee_id,
+            'type' => $this->type,
+            'start_date' => $this->start_date,
+            'end_date' => $this->end_date,
+            'status' => $this->status,
+        ]);
+
+        session()->flash('success', 'Contract created successfully.');
+
+        return redirect()->route('contracts.index');
     }
-    public function mount()
-    {
-        $this->contract = new Contract();
-    }
-    public function selectEmployee($id): void
-    {
-        $this->contract->employee_id = $id;
-        $this->search = $this->contract->employee->name;
-    }
-    public function save(): void
-    {
-        $this->validate();
-        $this->contract->save();
-        Session::flash('success', 'Contract created successfully.');
-        $this->redirectIntended(route('contracts.index'));
-    }
+
     public function render()
     {
-        $Employees = Employee::inCompany()->searchByName($this->search)->get();
-        $departments = Department::inCompany()->get();
-        $desginations = $this->department_id ? Department::find($this->department_id):collect();
         return view('livewire.admin.contracts.create', [
-            'employees' => $Employees,
-            'departments' => $departments,
-            'designations' => $desginations,
+            'employees' => Employee::orderBy('name')->get()
         ]);
     }
 }
