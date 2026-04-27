@@ -84,7 +84,6 @@
                         @if (!$isCheckedIn && $employee)
                             <flux:button
                                 wire:click="checkIn"
-                                size="lg"
                                 class="flex-1"
                                 variant="primary"
                             >
@@ -93,7 +92,6 @@
                         @elseif ($employee)
                             <flux:button
                                 wire:click="checkOut"
-                                size="lg"
                                 class="flex-1"
                                 variant="danger"
                             >
