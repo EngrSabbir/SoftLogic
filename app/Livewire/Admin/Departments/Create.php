@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Departments;
 
 use Livewire\Component;
 use App\Models\Department;
+use App\Models\Employee;
 use Livewire\Attributes\Validate;
 
 class Create extends Component
@@ -11,8 +12,11 @@ class Create extends Component
     #[Validate('required|string|max:255')]
     public $name = '';
 
-    #[Validate('nullable|string|max:500')]
+    #[Validate('nullable|string|max:1000')]
     public $description = '';
+
+    #[Validate('nullable|exists:employees,id')]
+    public $manager_id = null;
 
     public function save(): void
     {
@@ -21,6 +25,7 @@ class Create extends Component
         Department::create([
             'name' => $this->name,
             'description' => $this->description,
+            'manager_id' => $this->manager_id,
             'company_id' => session('company_id'),
         ]);
 
@@ -30,7 +35,8 @@ class Create extends Component
 
     public function render()
     {
-        return view('livewire.admin.departments.create');
+        return view('livewire.admin.departments.create', [
+            'employees' => Employee::inCompany()->get(),
+        ]);
     }
 }
-

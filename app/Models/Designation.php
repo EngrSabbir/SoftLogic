@@ -12,6 +12,7 @@ class Designation extends Model
     protected $fillable = [
         'department_id',
         'name',
+        'description',
     ];
 
     // get the department of the designation

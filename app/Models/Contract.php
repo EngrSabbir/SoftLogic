@@ -10,9 +10,11 @@ class Contract extends Model
     // Mass assignable attributes
     protected $fillable = [
         'employee_id',
+        'designation_id',
         'start_date',
         'end_date',
-        'details',
+        'rate_type',
+        'rate',
     ];
     public function employee() : BelongsTo
     {
@@ -40,10 +42,33 @@ class Contract extends Model
             $q->where('name', 'like', "%$name%");
         });
     }
-    public function gteTotalEarnings($monthYear) : mixed
+    public function getTotalEarnings($monthYear) : mixed
     {
-        return $this->rate_type === 'monthly'
-            ? $this->rate * \Carbon\Carbon::parse($monthYear)->daysInMonth
-            : 0;
+        if ($this->rate_type === 'monthly') {
+            return $this->rate;
+        }
+
+        // Daily rate logic
+        $date = \Carbon\Carbon::parse($monthYear);
+        $start = $date->copy()->startOfMonth();
+        $end = $date->copy()->endOfMonth();
+
+        // Contract duration constraints
+        $contractStart = \Carbon\Carbon::parse($this->start_date);
+        $contractEnd = $this->end_date ? \Carbon\Carbon::parse($this->end_date) : $end;
+
+        $effectiveStart = $start->max($contractStart);
+        $effectiveEnd = $end->min($contractEnd);
+        
+        if ($effectiveStart > $effectiveEnd) {
+            return 0;
+        }
+
+        $daysWorked = \App\Models\Attendance::where('employee_id', $this->employee_id)
+            ->whereBetween('date', [$effectiveStart, $effectiveEnd])
+            ->whereNotNull('check_in_at')
+            ->count();
+
+        return $daysWorked * $this->rate;
     }
 }

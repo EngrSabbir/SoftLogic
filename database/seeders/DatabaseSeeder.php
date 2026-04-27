@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Company;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,13 +14,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Ensure at least one user exists for seeding pivot data
-        User::firstOrCreate(
+        // Create super admin user
+        $superAdmin = User::firstOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'role' => 'super_admin',
+                'is_active' => true,
             ]
         );
 
@@ -28,6 +31,13 @@ class DatabaseSeeder extends Seeder
             DepartmentsSeeder::class,
             EmployeesSeeder::class,
             ContractsSeeder::class,
+            ShiftsSeeder::class,
         ]);
+
+        // Assign super admin to all companies
+        $companies = Company::all();
+        if ($companies->isNotEmpty()) {
+            $superAdmin->companies()->syncWithoutDetaching($companies->pluck('id')->toArray());
+        }
     }
 }

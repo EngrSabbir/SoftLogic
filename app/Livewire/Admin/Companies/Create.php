@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Companies;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Company;
+use Illuminate\Support\Facades\Auth;
 
 class Create extends Component
 {
@@ -30,10 +31,18 @@ class Create extends Component
     public function mount(): void
     {
         $this->is_active = true;
+
+        if (! Auth::user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can create companies.');
+        }
     }
 
     public function save(): void
     {
+        if (! Auth::user()?->isSuperAdmin()) {
+            abort(403, 'Only Super Admins can create companies.');
+        }
+
         $this->validate();
 
         $data = [

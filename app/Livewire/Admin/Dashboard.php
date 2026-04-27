@@ -7,12 +7,23 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
 use App\Models\Company;
+use App\Models\Attendance;
+use App\Models\LeaveRequest;
+use App\Models\Salary;
+use App\Models\Shift;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Dashboard extends Component
 {
     public function getStats(): array
     {
+        $user = Auth::user();
+
+        if ($user && $user->isEmployee()) {
+            return $this->getEmployeeStats($user);
+        }
+
         $companyId = session('company_id');
 
         if (! $companyId) {
@@ -77,17 +88,74 @@ class Dashboard extends Component
                 'processed' => 10,
                 'this_month' => $employeesCount * 5000,
             ],
-            // Placeholder leave data
             'leaves' => [
-                'pending' => 3,
-                'approved' => 12,
-                'rejected' => 1,
+                'pending' => LeaveRequest::whereHas('employee.designation.department', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })->where('status', 'pending')->count(),
+                'approved' => LeaveRequest::whereHas('employee.designation.department', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })->where('status', 'approved')->count(),
+                'rejected' => LeaveRequest::whereHas('employee.designation.department', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })->where('status', 'rejected')->count(),
+            ],
+            'shifts' => [
+                'total_shifts' => Shift::where('company_id', $companyId)->count(),
+                'scheduled_today' => Shift::where('company_id', $companyId)
+                    ->where('shift_date', now()->toDateString())
+                    ->count(),
+                'upcoming_week' => Shift::where('company_id', $companyId)
+                    ->whereBetween('shift_date', [now()->toDateString(), now()->addDays(7)->toDateString()])
+                    ->count(),
+                'pending_swaps' => \App\Models\ShiftSwap::where('company_id', $companyId)
+                    ->where('status', 'pending')
+                    ->count(),
             ],
             // Placeholder recruitment data
             'recruitment' => [
                 'open_roles' => 4,
                 'candidates' => 18,
             ],
+        ];
+    }
+
+    private function getEmployeeStats($user): array
+    {
+        $employee = Employee::where('email', $user->email)->first();
+
+        if (!$employee) {
+            return [
+                'is_employee_view' => true,
+                'employee' => null,
+            ];
+        }
+
+        $today = now()->toDateString();
+        $todayAttendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', $today)
+            ->first();
+
+        // Monthly stats
+        $startOfMonth = now()->startOfMonth();
+        $endOfMonth = now()->endOfMonth();
+        
+        $monthlyAttendance = Attendance::where('employee_id', $employee->id)
+            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->get();
+
+        $presentDays = $monthlyAttendance->count();
+        // Assuming we count absent days differently or just show present days for now
+        
+        $lastSalary = Salary::where('employee_id', $employee->id)->latest()->first();
+
+        return [
+            'is_employee_view' => true,
+            'employee' => $employee,
+            'today_attendance' => $todayAttendance,
+            'present_days' => $presentDays,
+            'total_working_days' => now()->day, // Approximation
+            'last_salary' => $lastSalary,
+            'company' => $employee->designation?->department?->company, // Context for header
         ];
     }
 

@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-12">
-    <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8">
     <flux:heading size="xl" level="1">
         {{ __('Create New Employee') }}
         </flux:heading>
@@ -37,6 +37,75 @@
                                 </span>
                             @enderror
                         </div>
+
+                        <!-- Create Login Toggle -->
+                        <div class="flex items-center space-x-3">
+                            <input
+                                type="checkbox"
+                                id="create_login"
+                                wire:model.live="create_login"
+                                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded"
+                            />
+                            <label for="create_login" class="text-sm font-medium text-slate-700 cursor-pointer">
+                                {{ __('Create login credentials for this employee') }}
+                            </label>
+                        </div>
+
+                        <!-- Login Info Section (Shown when toggle is enabled) -->
+                        @if($create_login)
+                            <div class="space-y-5 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                <h4 class="text-sm font-semibold text-slate-800 mb-3">{{ __('Login Information') }}</h4>
+                                
+                                <!-- Password -->
+                                <div>
+                                    <label for="password" class="block text-sm font-semibold text-slate-700 mb-2">
+                                        {{ __('Password') }}
+                                        <span class="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="password"
+                                        id="password"
+                                        wire:model.live="password"
+                                        placeholder="{{ __('Enter a secure password') }}"
+                                        autocomplete="new-password"
+                                        class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    />
+                                    @error('password')
+                                        <span class="mt-2 inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-md">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </span>
+                                    @enderror
+                                </div>
+
+                                <!-- Role -->
+                        <div>
+                            <label for="role" class="block text-sm font-semibold text-slate-700 mb-2">
+                                {{ __('Role') }}
+                                <span class="text-red-500">*</span>
+                            </label>
+                            <select
+                                id="role"
+                                wire:model.live="role"
+                                class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                                @foreach($roleOptions as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('role')
+                                <span class="mt-2 inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-md">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    {{ $message }}
+                                </span>
+                            @enderror
+                        </div>
+                            </div>
+                        @endif
 
                         <!-- Last Name -->
                         <div>
@@ -90,7 +159,7 @@
                         <div>
                             <label for="phone" class="block text-sm font-semibold text-slate-700 mb-2">
                                 {{ __('Phone Number') }}
-                                <span class="text-red-500">*</span>
+                                <span class="text-slate-400 text-xs">({{ __('Optional') }})</span>
                             </label>
                             <input
                                 type="text"

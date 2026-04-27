@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-12">
-    <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8">
     <flux:heading size="xl" level="1">
         {{ __('Create New Designation') }}
         </flux:heading>

@@ -2,55 +2,81 @@
 
 namespace App\Livewire\Admin\Contracts;
 
-use Livewire\Component;
 use App\Models\Contract;
-use App\Models\Department;
-use App\Models\Designation;
 use App\Models\Employee;
-use Illuminate\Support\Facades\Session;
-
+use Livewire\Component;
+use Livewire\Attributes\Validate;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class Create extends Component
 {
-    public $contract;
-    public $search = '';
-    public $department_id;
-    public function rules(): array
+    #[Validate('required|exists:employees,id')]
+    public $employee_id = '';
+
+    #[Validate('nullable|exists:designations,id')]
+    public $designation_id = '';
+
+    #[Validate('required|date')]
+    public $start_date = '';
+
+    #[Validate('nullable|date|after:start_date')]
+    public $end_date = '';
+
+    #[Validate('required|in:monthly,daily')]
+    public $rate_type = 'monthly';
+
+    #[Validate('required|numeric|min:0')]
+    public $rate = '';
+
+    public function updatedEmployeeId(): void
     {
-        return [
-            'contract.employee_id' => 'required',
-            'contract.department_id' => 'nullable|exists:departments,id',
-            'contract.start_date' => 'required|date',
-            'contract.end_date' => 'nullable|date|after_or_equal:contract.start_date',
-            'contract.rate_type' => 'required|numeric|min:0',
-            'contract.rate' => 'required|numeric|min:0',
-        ];
+        // Auto-populate designation_id from employee's designation
+        if ($this->employee_id) {
+            $employee = Employee::find($this->employee_id);
+            if ($employee && $employee->designation_id) {
+                $this->designation_id = $employee->designation_id;
+            }
+        }
     }
-    public function mount()
-    {
-        $this->contract = new Contract();
-    }
-    public function selectEmployee($id): void
-    {
-        $this->contract->employee_id = $id;
-        $this->search = $this->contract->employee->name;
-    }
+
     public function save(): void
     {
+        $user = Auth::user();
+        if (!($user?->isSuperAdmin() || $user?->isAdmin() || $user?->isHrAdmin())) {
+            abort(403);
+        }
+
         $this->validate();
-        $this->contract->save();
-        Session::flash('success', 'Contract created successfully.');
+
+        $employee = Employee::find($this->employee_id);
+        $companyId = $employee?->designation?->department?->company_id;
+
+        if (!$user->isSuperAdmin() && !$user->belongsToCompanyId($companyId)) {
+            abort(403);
+        }
+
+        // Ensure designation_id is set from employee if not explicitly set
+        $designationId = $this->designation_id ?: Employee::find($this->employee_id)?->designation_id;
+
+        Contract::create([
+            'employee_id' => $this->employee_id,
+            'designation_id' => $designationId,
+            'start_date' => $this->start_date,
+            'end_date' => $this->end_date,
+            'rate_type' => $this->rate_type,
+            'rate' => $this->rate,
+        ]);
+
+        session()->flash('success', 'Contract created successfully.');
         $this->redirectIntended(route('contracts.index'));
     }
+
     public function render()
     {
-        $Employees = Employee::inCompany()->searchByName($this->search)->get();
-        $departments = Department::inCompany()->get();
-        $desginations = $this->department_id ? Department::find($this->department_id):collect();
+        $employees = Employee::inCompany()->get();
         return view('livewire.admin.contracts.create', [
-            'employees' => $Employees,
-            'departments' => $departments,
-            'designations' => $desginations,
+            'employees' => $employees,
         ]);
     }
 }

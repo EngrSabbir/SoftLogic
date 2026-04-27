@@ -38,6 +38,7 @@ class Employee extends Model
     }
 
     // get the company of the employee through designation and department
+    /*
     public function company()
     {
         return $this->hasOneThrough(
@@ -49,6 +50,7 @@ class Employee extends Model
             'company_id'       // foreign key on departments
         )->through(Designation::class);
     }
+    */
     // scope to filter employees by company
     public function scopeInCompany($query) : mixed
     {
@@ -89,5 +91,25 @@ class Employee extends Model
 
     }
 
+    public function leaveRequests() : HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
 
+    public function leaveBalances() : HasMany
+    {
+        return $this->hasMany(LeaveBalance::class);
+    }
+
+    // get the shifts of the employee
+    public function shifts() : HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    // get the shift swaps requested by employee
+    public function shiftSwaps() : HasMany
+    {
+        return $this->hasMany(ShiftSwap::class, 'requester_id');
+    }
 }

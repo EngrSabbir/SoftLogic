@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Company;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class Edit extends Component
 {
@@ -25,9 +26,27 @@ class Edit extends Component
     public function mount($id): void
     {
         $this->company = Company::find($id);
+        $user = Auth::user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        if (! $user->isSuperAdmin() && ! $user->belongsToCompanyId($this->company?->id)) {
+            abort(403, 'You do not have permission to edit this company.');
+        }
     }
     public function save(): void
     {
+        $user = Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+
+        if (! $user->isSuperAdmin() && ! $user->belongsToCompanyId($this->company?->id)) {
+            abort(403, 'You do not have permission to edit this company.');
+        }
+
         $this->validate();
         if($this->logo){
             if($this->company->logo){Storage::disk('public')->delete($this->company->logo);}

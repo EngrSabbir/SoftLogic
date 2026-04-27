@@ -5,6 +5,16 @@
             <h1 class="text-4xl font-bold text-slate-900 mb-2">{{ __('Designations') }}</h1>
             <p class="text-slate-600">{{ __('Manage your designation records here.') }}</p>
         </div>
+    <div class="mb-6 flex justify-between items-center">
+            <h3 class="text-lg font-semibold">{{ __('Designation List') }}</h3>
+            
+            <a href="{{ route('designations.create') }}" style="background-color: #428bca;" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 transform hover:shadow-xl hover:-translate-y-0.5" onmouseover="this.style.backgroundColor='#3878b4';" onmouseout="this.style.backgroundColor='#428bca';">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    {{ __('Add Designation') }}
+                </a>
+        </div>
 
         <!-- Designations Table Card -->
         <div class="rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden">
@@ -93,15 +103,7 @@
                 </div>
 
                 <!-- Top Action Bar -->
-                <div class="border-t border-slate-200 bg-slate-50 px-6 py-4 flex items-center justify-between">
-                    <p class="text-sm text-slate-600">{{ __('Showing') }} <span class="font-semibold">{{ $designations->count() }}</span> {{ __('of') }} <span class="font-semibold">{{ $designations->total() }}</span> {{ __('designations') }}</p>
-                    <a href="{{ route('designations.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors duration-150 shadow-sm">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        {{ __('Add Designation') }}
-                    </a>
-                </div>
+                
             @else
                 <div class="px-6 py-12 text-center">
                     <div class="flex flex-col items-center">

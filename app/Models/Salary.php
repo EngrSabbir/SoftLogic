@@ -22,5 +22,12 @@ class Salary extends Model
     {
         return $this->belongsTo(Employee::class);
     }
-    
+
+    // Scope to filter salaries by company
+    public function scopeInCompany($query): mixed
+    {
+        return $query->whereHas('payroll', function ($q) {
+            $q->inCompany();
+        });
+    }
 }

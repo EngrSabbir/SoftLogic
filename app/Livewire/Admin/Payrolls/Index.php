@@ -9,7 +9,8 @@ use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Session;
-
+use App\Models\Salary;
+use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
 {
@@ -19,56 +20,93 @@ class Index extends Component
     public function rules()
     {
         return [
-            'monthYear' => 'required',
+            'monthYear' => 'required|date_format:Y-m',
         ];
     }
+
     public function payrollGenerate(): void
     {
         $this->validate();
-        $date = Carbon::parse($this->monthYear);
+        $date = Carbon::parse($this->monthYear . '-01');
+
         if (Payroll::inCompany()->where('month', $date->format('m'))->where('year', $date->format('Y'))->exists()) {
             $this->addError('monthYear', 'Payroll for the selected month and year already exists.');
             return;
-        } else {
-            $payroll = new Payroll();
-            $payroll->month = $date->format('m');
-            $payroll->year = $date->format('Y');
-            $payroll->company_id = 'company_id';
-            $payroll->save();
-            foreach (Employee::inCompany()->get() as $employee) {
-                $conttract = $employee->getActiveContract($date->startOfMonth(), $date->endOfMonth()->toDateString());
-                if ($conttract) {
-                    $payroll->salaries()->create([
-                        'employee_id' => $employee->id,
-                        'gross_salary' => $conttract->getTotalEarnings(date('Y-m')),
-                    ]);
-                }
-            }
-            Session::flash('success', 'Payroll generated successfully.');
         }
-    }
-    public function updatepayrolls($id): void
-    {
-        $payroll = Payroll::inCompany()->find($id);
-        $payroll->salaries()->delete();
+
+        $payroll = new Payroll();
+        $payroll->month = $date->format('m');
+        $payroll->year = $date->format('Y');
+        $payroll->company_id = session('company_id');
+        $payroll->save();
+
         foreach (Employee::inCompany()->get() as $employee) {
-            $contract = $employee->getActiveContract(start_date:$payroll->year.'-'.$payroll->month.'-01', end_date:Carbon::parse($payroll->year.'-'.$payroll->month.'-01')->endOfMonth()->toDateString());
+            $contract = $employee->getActiveContract($date->startOfMonth(), $date->endOfMonth()->toDateString());
             if ($contract) {
                 $payroll->salaries()->create([
                     'employee_id' => $employee->id,
-                    'gross_salary' => $contract->getTotalEarnings(date(format: 'Y-m')),
+                    'gross_salary' => $contract->getTotalEarnings($date->format('Y-m')),
                 ]);
             }
-            Session::flash('success', 'Payroll updated successfully.');
         }
+
+        Session::flash('success', 'Payroll generated successfully.');
+        $this->reset('monthYear');
     }
+
+    public function updatePayrolls($id): void
+    {
+        $payroll = Payroll::inCompany()->findOrFail($id);
+
+        $payroll->salaries()->delete();
+
+        $startDate = Carbon::createFromDate($payroll->year, $payroll->month, 1)->startOfMonth();
+        $endDate = $startDate->copy()->endOfMonth();
+
+        foreach (Employee::inCompany()->get() as $employee) {
+            $contract = $employee->getActiveContract($startDate, $endDate);
+            if ($contract) {
+                $payroll->salaries()->create([
+                    'employee_id' => $employee->id,
+                    'gross_salary' => $contract->getTotalEarnings($payroll->year . '-' . $payroll->month),
+                ]);
+            }
+        }
+
+        Session::flash('success', 'Payroll updated successfully.');
+    }
+
     public function render()
     {
+        $user = Auth::user();
+
+        // Employees can only view their own salary records
+        if ($user->isEmployee()) {
+            $employee = Employee::where('email', $user->email)->first();
+            $salaries = $employee
+                ? Salary::where('employee_id', $employee->id)
+                    ->with('payroll')
+                    ->latest()
+                    ->paginate(10)
+                : collect();
+
+            return view('livewire.admin.payrolls.index', [
+                'salaries' => $salaries,
+                'is_employee' => true,
+            ]);
+        }
+
+        // Only admin, hr_admin, and account_admin can manage payrolls
+        if (!($user->isSuperAdmin() || $user->isAdmin() || $user->isHrAdmin() || $user->isAccountAdmin())) {
+            abort(403, 'Unauthorized access to payroll management.');
+        }
+
         return view('livewire.admin.payrolls.index', [
             'payrolls' => Payroll::inCompany()
                 ->orderBy('year', 'desc')
                 ->orderBy('month', 'desc')
                 ->paginate(10),
+            'is_employee' => false,
         ]);
     }
 }

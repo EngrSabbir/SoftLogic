@@ -23,6 +23,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'is_active',
     ];
 
     /**
@@ -47,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -65,5 +68,50 @@ class User extends Authenticatable
     public function companies()
     {
         return $this->belongsToMany(Company::class,'company_user');
+    }
+
+    // Role helpers
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isHrAdmin(): bool
+    {
+        return $this->role === 'hr_admin';
+    }
+
+    public function isAccountAdmin(): bool
+    {
+        return $this->role === 'account_admin';
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->role === 'employee';
+    }
+
+    public function belongsToCompanyId($companyId): bool
+    {
+        if (! $companyId) return false;
+        return $this->companies()->where('companies.id', $companyId)->exists();
+    }
+
+    public function hasPermission($permissionName): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+        return \App\Models\Permission::where('name', $permissionName)
+            ->whereHas('roles', function ($q) {
+                $q->where('role', $this->role);
+            })
+            ->where('is_visible', true)
+            ->exists();
     }
 }
