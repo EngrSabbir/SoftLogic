@@ -22,10 +22,78 @@
 
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-6">
 
-            <!-- LEFT COLUMN: LEAVE BALANCE TABLE -->
-            <div class="lg:col-span-2">
+            <!-- SIDEBAR -->
+            <div class="md:col-span-1">
+                <div class="bg-white rounded-2xl shadow border p-6 sticky top-6">
+
+                    <!-- Quick Stats -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-900 mb-4">Quick Stats</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                                <p class="text-xs text-slate-600 uppercase tracking-wide">Total Employees</p>
+                                <p class="text-2xl font-bold text-blue-600">{{ $balances->total() }}</p>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg border border-green-100">
+                                <p class="text-xs text-slate-600 uppercase tracking-wide">Current Year</p>
+                                <p class="text-2xl font-bold text-green-600">{{ $year }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 pb-6 border-b">
+                        <h3 class="font-bold text-slate-900 mb-4">Navigation</h3>
+                        <div class="space-y-2">
+                            <a href="{{ route('leave-requests.index') }}"
+                               class="block px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-blue-100 hover:text-blue-600 transition">
+                                <svg class="inline-block h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                Leave Requests
+                            </a>
+                            <a href="{{ route('leave-types.index') }}"
+                               class="block px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-blue-100 hover:text-blue-600 transition">
+                                <svg class="inline-block h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                </svg>
+                                Leave Types
+                            </a>
+                            <a href="{{ route('employees.index') }}"
+                               class="block px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-blue-100 hover:text-blue-600 transition">
+                                <svg class="inline-block h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 10a3 3 0 11-6 0 3 3 0 016 0zM6 20a6 6 0 1112 0v-2a6 6 0 00-12 0v2z"></path>
+                                </svg>
+                                Employees
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-4">Leave Status</h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded font-semibold">Pending</span>
+                                <span class="text-slate-600">Awaiting approval</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded font-semibold">Approved</span>
+                                <span class="text-slate-600">Confirmed leave</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 bg-red-100 text-red-700 rounded font-semibold">Rejected</span>
+                                <span class="text-slate-600">Not approved</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="md:col-span-3 lg:col-span-4">
                 <!-- TABLE -->
                 <div class="bg-white rounded-2xl shadow border overflow-hidden">
 
@@ -117,9 +185,9 @@
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: DETAILS PANEL -->
+            <!-- RIGHT PANEL: DETAILS -->
             @if($selectedBalance)
-            <div class="lg:col-span-1">
+            <div class="md:col-span-3 lg:col-span-4 lg:col-start-2">
                 <div class="bg-white rounded-2xl shadow border p-6 sticky top-6">
 
                     <!-- Header -->
