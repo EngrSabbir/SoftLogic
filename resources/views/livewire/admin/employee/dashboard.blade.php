@@ -187,7 +187,7 @@
                         <div>
                             <p class="text-sm text-zinc-600 dark:text-zinc-400">Leave Balance</p>
                             <p class="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
-                                {{ $employee->leaveBalances()->sum('balance') ?? 0 }} days
+                                {{ $employee->leaveBalances()->sum('remaining_days') ?? 0 }} days
                             </p>
                         </div>
                         <div class="text-3xl">🗓</div>
