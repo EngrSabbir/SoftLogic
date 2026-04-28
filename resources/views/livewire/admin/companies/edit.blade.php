@@ -19,81 +19,6 @@
         <div class="rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden">
             <form wire:submit.prevent="save" class="space-y-8 p-8">
 
-                <!-- Current Information Display Section -->
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <svg class="h-5 w-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2z" clip-rule="evenodd"></path>
-                        </svg>
-                        {{ __('Current Information') }}
-                    </h3>
-
-                    <div class="p-6 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 mb-8">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Company Name Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Company Name') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium">{{ $company->name }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Email Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Email Address') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium break-all">{{ $company->email }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Website Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Website') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium">{{ $company->website ?? __('Not set') }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Status Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Status') }}</span>
-                                    <div class="inline-flex items-center gap-1">
-                                        @if($company->is_active == 1)
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                                </svg>
-                                                {{ __('Active') }}
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
-                                                </svg>
-                                                {{ __('Inactive') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Current Logo -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200 md:col-span-2">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-3">{{ __('Current Logo') }}</span>
-                                    @if($company->logo)
-                                        <img src="{{ $company->logo_url }}" alt="Current logo" class="h-16 w-16 rounded-lg border-2 border-indigo-300 object-contain shadow-sm" />
-                                    @else
-                                        <span class="text-xs text-slate-400">{{ __('No logo uploaded') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="border-t-2 border-slate-200 pt-8"></div>
 
                 <!-- Edit Form Section -->
                 <div>
@@ -115,7 +40,7 @@
                                 type="text"
                                 id="name"
                                 wire:model="company.name"
-                                value="{{ $company->name }}"
+                                value="{{ old('company.name', $company->name) }}"
                                 placeholder="{{ __('Enter company name') }}"
                                 autocomplete="off"
                                 class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
