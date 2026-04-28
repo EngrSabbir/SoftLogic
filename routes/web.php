@@ -52,6 +52,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{id}/edit', Admin\Companies\Edit::class)->name('edit');
     });
 
+    // Own Company Information (Admin & HR Admin)
+    Route::middleware('authorize.role:admin')->prefix('company-info')->name('company-info.')->group(function () {
+        Route::get('/', Admin\Companies\Show::class)->name('show');
+    });
+
     // Company Context Middleware Group Starts Here
     Route::middleware(['company.context', 'admin.company.restriction'])->group(function(){
         //  Department, Designation, Employee, Contract, Payroll Routes

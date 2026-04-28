@@ -20,6 +20,12 @@ class Edit extends Component
 
     public function mount($id)
     {
+        // Only Super Admin can edit users
+        if (!auth()->user()->isSuperAdmin()) {
+            session()->flash('error', 'You do not have permission to edit users.');
+            return $this->redirectRoute('users.index');
+        }
+
         $this->user = User::find($id);
         if (!$this->user) {
             session()->flash('error', 'User not found.');
@@ -39,8 +45,8 @@ class Edit extends Component
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $this->user->id,
             'password' => 'nullable|string|min:8|confirmed',
-            'role' => 'required|in:super_admin,admin,manager,employee',
-            'company_id' => 'nullable|exists:companies,id',
+            'role' => 'required|in:super_admin,admin,hr_admin,employee',
+            'company_id' => 'required_unless:role,super_admin|exists:companies,id',
             'is_active' => 'required|boolean',
         ];
     }
@@ -48,6 +54,12 @@ class Edit extends Component
     public function save(): void
     {
         $this->validate();
+
+        // Only Super Admin can change user role to Super Admin
+        if ($this->role === 'super_admin' && $this->user->role !== 'super_admin' && !auth()->user()->isSuperAdmin()) {
+            session()->flash('error', 'Only Super Admin can promote users to Super Admin!');
+            return;
+        }
 
         $data = [
             'name' => $this->name,
@@ -61,13 +73,15 @@ class Edit extends Component
         }
 
         $this->user->update($data);
-        if (!empty($this->company_id)) {
+
+        // Only attach company if not Super Admin
+        if ($this->role !== 'super_admin' && !empty($this->company_id)) {
             $this->user->companies()->sync([$this->company_id]);
         } else {
             $this->user->companies()->sync([]);
         }
 
-        session()->flash('success', 'User updated successfully!');
+        session()->flash('success', "User updated successfully as {$this->user->getRoleLabel()}!");
         $this->redirectRoute('users.index');
     }
 
@@ -78,4 +92,3 @@ class Edit extends Component
         ]);
     }
 }
-

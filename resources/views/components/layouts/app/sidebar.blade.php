@@ -18,17 +18,20 @@
 
                 <!-- Employee Only Features -->
                 @if (auth()->user()->isEmployee())
+                    <flux:navlist.group expandable :heading="__('Employee Dashboard')" class="grid">
+                        <flux:navlist.item icon="chart-bar" :href="route('employee.dashboard')" :current="request()->routeIs('employee.dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
                     <flux:navlist.group expandable :heading="__('My Information')" class="grid">
                         <flux:navlist.item icon="user" :href="route('employee.profile')" :current="request()->routeIs('employee.profile')" wire:navigate>{{ __('My Profile') }}</flux:navlist.item>
                     </flux:navlist.group>
 
                     <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">
                         <flux:navlist.item icon="list-bullet" :href="route('leave-requests.index')" :current="request()->routeIs('leave-requests.index')" wire:navigate>{{ __('My Leave Requests') }}</flux:navlist.item>
-                        <flux:navlist.item icon="calendar-days" :href="route('leave-balances.index')" :current="request()->routeIs('leave-balances.index')" wire:navigate>{{ __('Leave Balance') }}</flux:navlist.item>
                     </flux:navlist.group>
                 @else
                     <!-- Super Admin & Admin Only -->
-                    @if (auth()->user()->isAdmin())
+                    @if (auth()->user()->isSuperAdmin())
                         <flux:navlist.group expandable :heading="__('Users')" class="grid">
                             <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.index')" wire:navigate>{{ __('List of Users') }}</flux:navlist.item>
                             <flux:navlist.item icon="plus-circle" :href="route('users.create')" :current="request()->routeIs('users.create')" wire:navigate>{{ __('Add User') }}</flux:navlist.item>
@@ -41,6 +44,10 @@
                     @endif
 
                     <!-- All Roles (Except Employee) -->
+                    <flux:navlist.group expandable :heading="__('Company')" class="grid">
+                        <flux:navlist.item icon="building-office" :href="route('company-info.show')" :current="request()->routeIs('company-info.show')" wire:navigate>{{ __('Company Information') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
                     <flux:navlist.group expandable :heading="__('Employees')" class="grid">
                         <flux:navlist.item icon="users" :href="route('employees.index')" :current="request()->routeIs('employees.index')" wire:navigate>{{ __('List of Employees') }}</flux:navlist.item>
                         <flux:navlist.item icon="plus-circle" :href="route('employees.create')" :current="request()->routeIs('employees.create')" wire:navigate>{{ __('Add Employee') }}</flux:navlist.item>
@@ -63,7 +70,7 @@
 
                     <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
                         <flux:navlist.item icon="banknotes" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('Payroll List') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.show')" wire:navigate>{{ __('Generate Payroll') }}</flux:navlist.item>
+                        <flux:navlist.item icon="plus-circle" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('View Payroll') }}</flux:navlist.item>
                     </flux:navlist.group>
 
                     <!-- HR Admin Only -->

@@ -75,6 +75,42 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class, 'email', 'email');
     }
 
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class, 'user_permission');
+    }
+
+    public function hasPermission($permissionSlug): bool
+    {
+        // Super admins always have permission
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        // Check direct user permissions
+        return $this->permissions()->where('slug', $permissionSlug)->exists();
+    }
+
+    public function canCreateSuperAdmin(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->isSuperAdmin() || $this->hasPermission('manage_users');
+    }
+
+    public function canManageCompanies(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function canManageRoles(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
     public function getRoleLabel(): string
     {
         return match($this->role) {
