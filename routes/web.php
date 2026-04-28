@@ -103,11 +103,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::prefix('leave-requests')->name('leave-requests.')->group(function () {
             Route::get('/', Admin\LeaveRequests\Index::class)->name('index');
+            Route::get('/create', Admin\LeaveRequests\Create::class)->name('create');
             Route::get('/{id}', Admin\LeaveRequests\Show::class)->name('show');
         });
 
         Route::prefix('leave-balances')->name('leave-balances.')->middleware('authorize.role:hr_admin')->group(function () {
             Route::get('/', Admin\LeaveBalances\Index::class)->name('index');
+            Route::get('/create', Admin\LeaveBalances\Create::class)->name('create');
         });
     });
 });

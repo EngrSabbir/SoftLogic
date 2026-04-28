@@ -10,6 +10,7 @@ class Employee extends Model
 {
     // Mass assignable attributes
     protected $fillable = [
+        'user_id',
         'designation_id',
         'name',
         'email',
@@ -17,6 +18,12 @@ class Employee extends Model
         'designation_id',
         'address',
     ];
+
+    // get the user associated with the employee
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     // get the designation of the employee
     public function designation() : BelongsTo

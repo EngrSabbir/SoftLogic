@@ -183,7 +183,7 @@
                 </div>
 
                 <div class="bg-white dark:bg-zinc-900 rounded-lg shadow p-6">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between mb-4">
                         <div>
                             <p class="text-sm text-zinc-600 dark:text-zinc-400">Leave Balance</p>
                             <p class="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
@@ -192,6 +192,9 @@
                         </div>
                         <div class="text-3xl">🗓</div>
                     </div>
+                    <a href="{{ route('leave-requests.create') }}" class="w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition text-center">
+                        Request Leave
+                    </a>
                 </div>
             </div>
 

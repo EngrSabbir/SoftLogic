@@ -7,6 +7,7 @@ use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
 use App\Models\LeaveBalance;
 use App\Models\LeaveRequest;
+use App\Models\Employee;
 
 class Index extends Component
 {
@@ -63,10 +64,23 @@ class Index extends Component
 
     public function render()
     {
-        $balances = LeaveBalance::inCompany()
-            ->where('year', $this->year)
-            ->with(['employee', 'leaveType'])
-            ->paginate(15);
+        $user = auth()->user();
+        $balancesQuery = LeaveBalance::inCompany()->where('year', $this->year)->with(['employee', 'leaveType']);
+
+        // If user is not HR Admin, show only their own balances
+        if (!$user->isHrAdmin()) {
+            $employee = Employee::where('email', $user->email)->inCompany()->first();
+            if (!$employee) {
+                return view('livewire.admin.leave-balances.index', [
+                    'balances' => collect(),
+                    'selectedBalance' => null,
+                    'leaveRequests' => [],
+                ]);
+            }
+            $balancesQuery->where('employee_id', $employee->id);
+        }
+
+        $balances = $balancesQuery->paginate(15);
 
         $selectedBalance = null;
         $leaveRequests = [];
@@ -74,7 +88,16 @@ class Index extends Component
         if ($this->selectedEmployee) {
             $selectedBalance = LeaveBalance::find($this->selectedEmployee);
             if ($selectedBalance) {
-                $leaveRequests = $this->getLeaveRequests($selectedBalance->employee_id, $selectedBalance->leave_type_id);
+                // Verify access: employees can only view their own, admins can view all
+                if (!$user->isHrAdmin()) {
+                    $employee = Employee::where('email', $user->email)->inCompany()->first();
+                    if (!$employee || $selectedBalance->employee_id !== $employee->id) {
+                        $selectedBalance = null;
+                    }
+                }
+                if ($selectedBalance) {
+                    $leaveRequests = $this->getLeaveRequests($selectedBalance->employee_id, $selectedBalance->leave_type_id);
+                }
             }
         }
 

@@ -5,9 +5,14 @@
         <!-- HEADER -->
         <div class="mb-6">
 
-            <div>
-                <h1 class="text-3xl font-bold text-slate-900">Leave Requests</h1>
-                <p class="text-slate-600 text-sm">Manage employee leave requests</p>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900">Leave Requests</h1>
+                    <p class="text-slate-600 text-sm">Manage employee leave requests</p>
+                </div>
+                <a href="{{ route('leave-requests.create') }}" class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">
+                    + Request Leave
+                </a>
             </div>
 
         </div>

@@ -10,14 +10,19 @@
                 <p class="text-slate-600 text-sm">View employee leave entitlements and usage</p>
             </div>
 
-            <div>
-                <label class="text-sm font-semibold text-slate-700 block mb-2">Year:</label>
-                <select wire:model.live="year"
-                        class="px-4 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
-                    @for($y = now()->year - 2; $y <= now()->year + 2; $y++)
-                        <option value="{{ $y }}">{{ $y }}</option>
-                    @endfor
-                </select>
+            <div class="flex items-end gap-4">
+                <div>
+                    <label class="text-sm font-semibold text-slate-700 block mb-2">Year:</label>
+                    <select wire:model.live="year"
+                            class="px-4 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                        @for($y = now()->year - 2; $y <= now()->year + 2; $y++)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endfor
+                    </select>
+                </div>
+                <a href="{{ route('leave-balances.create') }}" class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">
+                    + Add Balance
+                </a>
             </div>
 
         </div>

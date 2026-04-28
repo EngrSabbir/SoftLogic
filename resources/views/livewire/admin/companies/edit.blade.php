@@ -1,99 +1,42 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 py-12">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 py-12 transition-colors duration-300">
+    <div class="mx-auto max-w-2x px-4 sm:px-6 lg:px-8">
+
         <!-- Header Section -->
         <div class="mb-8">
-            <div class="inline-flex items-center gap-4 mb-6 p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white">
-                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            <div class="flex items-center gap-2 mb-2">
+                <a href="{{ route('companies.index') }}" class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium text-sm flex items-center gap-1 transition">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-slate-900">{{ __('Edit Company') }}</h1>
-                    <p class="text-sm text-slate-500">{{ __('Update company information') }}</p>
-                </div>
+                    {{ __('Back to Companies') }}
+                </a>
             </div>
+
+            <flux:heading size="xl" level="1">
+                {{ __('Edit Company') }}
+            </flux:heading>
+            <flux:subheading size="lg" class="mb-6">
+                {{ __('Update company details and information') }}
+            </flux:subheading>
+            <flux:separator variant="subtle"/>
         </div>
 
-        <!-- Main Form Card -->
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden">
-            <form wire:submit.prevent="save" class="space-y-8 p-8">
-
-                <!-- Current Information Display Section -->
+        <!-- Session Messages -->
+        @if (session()->has('success'))
+            <div class="mb-6 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300 flex items-start gap-3">
+                <svg class="h-5 w-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <svg class="h-5 w-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2z" clip-rule="evenodd"></path>
-                        </svg>
-                        {{ __('Current Information') }}
-                    </h3>
-
-                    <div class="p-6 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 mb-8">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Company Name Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Company Name') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium">{{ $company->name }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Email Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Email Address') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium break-all">{{ $company->email }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Website Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Website') }}</span>
-                                    <span class="text-sm text-slate-900 font-medium">{{ $company->website ?? __('Not set') }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Status Current -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-1">{{ __('Status') }}</span>
-                                    <div class="inline-flex items-center gap-1">
-                                        @if($company->is_active == 1)
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                                </svg>
-                                                {{ __('Active') }}
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
-                                                </svg>
-                                                {{ __('Inactive') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Current Logo -->
-                            <div class="flex items-start justify-between p-4 bg-white rounded-lg border border-slate-200 md:col-span-2">
-                                <div>
-                                    <span class="block text-xs font-semibold text-slate-600 mb-3">{{ __('Current Logo') }}</span>
-                                    @if($company->logo)
-                                        <img src="{{ $company->logo_url }}" alt="Current logo" class="h-16 w-16 rounded-lg border-2 border-indigo-300 object-contain shadow-sm" />
-                                    @else
-                                        <span class="text-xs text-slate-400">{{ __('No logo uploaded') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <h3 class="font-semibold">{{ __('Success!') }}</h3>
+                    <p class="text-sm">{{ session('success') }}</p>
                 </div>
+            </div>
+        @endif
 
-                <div class="border-t-2 border-slate-200 pt-8"></div>
+        <!-- Main Form Card -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg overflow-hidden">
+            <form wire:submit.prevent="save" class="space-y-8 p-8">
 
                 <!-- Edit Form Section -->
                 <div>
@@ -114,8 +57,7 @@
                             <input
                                 type="text"
                                 id="name"
-                                wire:model="company.name"
-                                value="{{ $company->name }}"
+                                value="{{ old('company.name', $company->name) }}"
                                 placeholder="{{ __('Enter company name') }}"
                                 autocomplete="off"
                                 class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -139,8 +81,7 @@
                             <input
                                 type="email"
                                 id="email"
-                                wire:model="company.email"
-                                value="{{ $company->email }}"
+                                value="{{ old('company.email', $company->email) }}"
                                 placeholder="{{ __('Enter email address') }}"
                                 autocomplete="off"
                                 class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -164,8 +105,7 @@
                             <input
                                 type="url"
                                 id="website"
-                                wire:model="company.website"
-                                value="{{ $company->website }}"
+                                 value="{{ old('company.website', $company->website) }}"
                                 placeholder="{{ __('https://www.company.com') }}"
                                 autocomplete="off"
                                 class="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 transition-all duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -205,7 +145,7 @@
                             <input
                                 type="file"
                                 id="logo"
-                                wire:model="logo"
+                                 value="{{ old('company.logo', $company->logo) }}"
                                 accept="image/jpeg,image/png,image/jpg,image/svg+xml"
                                 class="absolute inset-0 cursor-pointer opacity-0"
                             />
@@ -253,7 +193,7 @@
                         <label class="flex items-center gap-3 p-5 border-2 rounded-lg cursor-pointer transition-all duration-200 @if($company->is_active == 1) border-emerald-500 bg-emerald-50 @else border-slate-300 bg-white hover:border-emerald-300 @endif">
                             <input
                                 type="radio"
-                                wire:model="company.is_active"
+                                wire:model.live="company.is_active"
                                 name="status"
                                 value="1"
                                 class="h-5 w-5 rounded-full border-2 border-slate-300 text-emerald-600 transition-all focus:ring-2 focus:ring-emerald-200"
@@ -266,7 +206,7 @@
                         <label class="flex items-center gap-3 p-5 border-2 rounded-lg cursor-pointer transition-all duration-200 @if($company->is_active == 0) border-amber-500 bg-amber-50 @else border-slate-300 bg-white hover:border-amber-300 @endif">
                             <input
                                 type="radio"
-                                wire:model="company.is_active"
+                                wire:model.live="company.is_active"
                                 name="status"
                                 value="0"
                                 class="h-5 w-5 rounded-full border-2 border-slate-300 text-amber-600 transition-all focus:ring-2 focus:ring-amber-200"

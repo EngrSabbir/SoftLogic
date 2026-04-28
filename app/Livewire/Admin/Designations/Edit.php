@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Designations;
 
 use App\Models\Designation;
+use App\Models\Department;
 use Livewire\Component;
 
 class Edit extends Component
@@ -29,6 +30,7 @@ class Edit extends Component
     }
     public function render()
     {
-        return view('livewire.admin.designations.edit');
+        $departments = Department::inCompany()->get();
+        return view('livewire.admin.designations.edit', compact('departments'));
     }
 }

@@ -72,7 +72,7 @@ class User extends Authenticatable
 
     public function employee()
     {
-        return $this->hasOne(Employee::class, 'email', 'email');
+        return $this->hasOne(Employee::class);
     }
 
     public function getRoleLabel(): string

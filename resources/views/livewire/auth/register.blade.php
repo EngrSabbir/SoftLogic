@@ -52,6 +52,33 @@
                 viewable
             />
 
+            <!-- Phone (Optional) -->
+            <flux:input
+                name="phone"
+                :label="__('Phone')"
+                :value="old('phone')"
+                type="tel"
+                autocomplete="tel"
+                :placeholder="__('Phone number')"
+            />
+
+            <!-- Address (Optional) -->
+            <flux:input
+                name="address"
+                :label="__('Address')"
+                :value="old('address')"
+                type="text"
+                :placeholder="__('Street address')"
+            />
+
+            <!-- Designation (Optional) -->
+            <flux:select
+                name="designation_id"
+                :label="__('Designation')"
+                :value="old('designation_id')"
+                :options="$designations ?? []"
+            />
+
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
                     {{ __('Create account') }}
