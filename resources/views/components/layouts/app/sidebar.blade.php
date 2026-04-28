@@ -34,10 +34,13 @@
                             <flux:navlist.item icon="plus-circle" :href="route('users.create')" :current="request()->routeIs('users.create')" wire:navigate>{{ __('Add User') }}</flux:navlist.item>
                         </flux:navlist.group>
 
-                        <flux:navlist.group expandable :heading="__('Companies')" class="grid">
-                            <flux:navlist.item icon="building-office" :href="route('companies.index')" :current="request()->routeIs('companies.index')" wire:navigate>{{ __('List of Company') }}</flux:navlist.item>
-                            <flux:navlist.item icon="plus-circle" :href="route('companies.create')" :current="request()->routeIs('companies.create')" wire:navigate>{{ __('Add Company') }}</flux:navlist.item>
-                        </flux:navlist.group>
+                        <!-- Super Admin Only - Companies -->
+                        @if (auth()->user()->isSuperAdmin())
+                            <flux:navlist.group expandable :heading="__('Companies')" class="grid">
+                                <flux:navlist.item icon="building-office" :href="route('companies.index')" :current="request()->routeIs('companies.index')" wire:navigate>{{ __('List of Company') }}</flux:navlist.item>
+                                <flux:navlist.item icon="plus-circle" :href="route('companies.create')" :current="request()->routeIs('companies.create')" wire:navigate>{{ __('Add Company') }}</flux:navlist.item>
+                            </flux:navlist.group>
+                        @endif
                     @endif
 
                     <!-- All Roles (Except Employee) -->
@@ -56,10 +59,13 @@
                         <flux:navlist.item icon="plus-circle" :href="route('designations.create')" :current="request()->routeIs('designations.create')" wire:navigate>{{ __('Add Designation') }}</flux:navlist.item>
                     </flux:navlist.group>
 
-                    <flux:navlist.group expandable :heading="__('Contracts')" class="grid">
-                        <flux:navlist.item icon="document-text" :href="route('contracts.index')" :current="request()->routeIs('contracts.index')" wire:navigate>{{ __('List of Contracts') }}</flux:navlist.item>
-                        <flux:navlist.item icon="plus-circle" :href="route('contracts.create')" :current="request()->routeIs('contracts.create')" wire:navigate>{{ __('Add Contract') }}</flux:navlist.item>
-                    </flux:navlist.group>
+                    <!-- Super Admin Only - Contracts -->
+                    @if (auth()->user()->isSuperAdmin())
+                        <flux:navlist.group expandable :heading="__('Contracts')" class="grid">
+                            <flux:navlist.item icon="document-text" :href="route('contracts.index')" :current="request()->routeIs('contracts.index')" wire:navigate>{{ __('List of Contracts') }}</flux:navlist.item>
+                            <flux:navlist.item icon="plus-circle" :href="route('contracts.create')" :current="request()->routeIs('contracts.create')" wire:navigate>{{ __('Add Contract') }}</flux:navlist.item>
+                        </flux:navlist.group>
+                    @endif
 
                     <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
                         <flux:navlist.item icon="banknotes" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('Payroll List') }}</flux:navlist.item>

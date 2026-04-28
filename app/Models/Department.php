@@ -11,6 +11,7 @@ class Department extends Model
     // Mass assignable attributes
     protected $fillable = [
         'name',
+        'description',
         'company_id',
     ];
         // get the company of the department

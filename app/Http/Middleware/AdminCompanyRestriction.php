@@ -30,7 +30,7 @@ class AdminCompanyRestriction
         // Admin and HR Admin should only have access to their assigned companies
         if ($user->isAdmin() || $user->isHrAdmin()) {
             $companyId = session('company_id');
-            $userCompanies = $user->companies()->pluck('id')->toArray();
+            $userCompanies = $user->companies()->pluck('companies.id')->toArray();
 
             if (!$companyId || !in_array($companyId, $userCompanies)) {
                 // Reset to user's first company or redirect

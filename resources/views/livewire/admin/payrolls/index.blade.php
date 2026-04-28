@@ -10,10 +10,16 @@
                 <p class="text-slate-600 text-sm">Manage employee salary payments</p>
             </div>
 
-            <a href="{{ route('payrolls.create') }}"
-               class="px-5 py-3 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 transition">
-                + Add Payroll
-            </a>
+            <div class="flex gap-3">
+                <a href="{{ route('payrolls.download-pdf', ['search' => $search]) }}"
+                   class="px-5 py-3 bg-green-600 text-white rounded-xl shadow hover:bg-green-700 transition">
+                    📥 Download PDF
+                </a>
+                <a href="{{ route('payrolls.create') }}"
+                   class="px-5 py-3 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 transition">
+                    + Add Payroll
+                </a>
+            </div>
 
         </div>
 

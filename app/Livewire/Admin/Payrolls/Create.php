@@ -34,9 +34,9 @@ class Create extends Component
     public function calculateNetSalary()
     {
         $this->net_salary =
-            ($this->basic_salary ?? 0) +
-            ($this->bonus ?? 0) -
-            ($this->deduction ?? 0);
+            ((float)($this->basic_salary ?? 0)) +
+            ((float)($this->bonus ?? 0)) -
+            ((float)($this->deduction ?? 0));
     }
 
     public function save()
@@ -51,7 +51,7 @@ class Create extends Component
         ]);
 
         Payroll::create([
-            'company_id' => auth()->user()->company_id,
+            'company_id' => session('company_id'),
             'employee_id' => $this->employee_id,
             'year' => $this->year,
             'month' => $this->month,
@@ -69,7 +69,7 @@ class Create extends Component
     public function render()
     {
         return view('livewire.admin.payrolls.create', [
-            'employees' => Employee::where('company_id', auth()->user()->company_id)->get()
+            'employees' => Employee::inCompany()->get()
         ]);
     }
 }

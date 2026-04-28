@@ -80,7 +80,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
         Route::prefix('payrolls')->name('payrolls.')->group(function () {
             Route::get('/', Admin\Payrolls\Index::class)->name('index');
-            Route::get('/{id}\show', Admin\Payrolls\Show::class)->name('show');
+            Route::get('/create', Admin\Payrolls\Create::class)->name('create');
+            Route::get('/{id}/edit', Admin\Payrolls\Edit::class)->name('edit');
+            Route::get('/{id}/show', Admin\Payrolls\Show::class)->name('show');
+            Route::get('/download/pdf', 'App\Http\Controllers\PayrollController@downloadPdf')->name('download-pdf');
         });
 
         Route::prefix('shifts')->name('shifts.')->middleware('authorize.role:hr_admin')->group(function () {

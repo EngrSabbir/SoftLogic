@@ -62,6 +62,12 @@ class Index extends Component
     {
         return view('livewire.admin.users.index', [
             'users' => User::query()
+                ->when(!Auth::user()->isSuperAdmin(), function ($query) {
+                    // Normal Admins see only users from their company
+                    return $query->whereHas('companies', function ($q) {
+                        $q->where('companies.id', session('company_id'));
+                    });
+                })
                 ->when($this->search, fn ($query) => $query->where('name', 'like', '%' . $this->search . '%')
                     ->orWhere('email', 'like', '%' . $this->search . '%'))
                 ->latest()
