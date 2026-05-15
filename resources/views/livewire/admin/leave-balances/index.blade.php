@@ -254,12 +254,18 @@
                                         <p class="text-xs text-slate-600">{{ $req->start_date->format('d M') }} - {{ $req->end_date->format('d M Y') }}</p>
                                         <p class="text-sm font-semibold text-slate-900">{{ $req->days_requested }} days</p>
                                     </div>
-                                    <span class="px-2 py-1 text-xs rounded-full font-semibold
-                                        {{ $req->status === 'pending'
-                                            ? 'bg-yellow-100 text-yellow-700'
-                                            : 'bg-green-100 text-green-700' }}">
-                                        {{ ucfirst($req->status) }}
-                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('leave-requests.show', $req->id) }}"
+                                           class="px-3 py-1 text-xs font-semibold text-slate-700 bg-slate-100 rounded-full hover:bg-slate-200 transition">
+                                            View
+                                        </a>
+                                        <span class="px-2 py-1 text-xs rounded-full font-semibold
+                                            {{ $req->status === 'pending'
+                                                ? 'bg-yellow-100 text-yellow-700'
+                                                : 'bg-green-100 text-green-700' }}">
+                                            {{ ucfirst($req->status) }}
+                                        </span>
+                                    </div>
                                 </div>
                                 @if($req->reason)
                                 <p class="text-xs text-slate-600">{{ Str::limit($req->reason, 50) }}</p>

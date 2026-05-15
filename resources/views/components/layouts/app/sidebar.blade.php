@@ -22,6 +22,10 @@
                         <flux:navlist.item icon="user" :href="route('employee.profile')" :current="request()->routeIs('employee.profile')" wire:navigate>{{ __('My Profile') }}</flux:navlist.item>
                     </flux:navlist.group>
 
+                    <flux:navlist.group expandable :heading="__('Attendance')" class="grid">
+                        <flux:navlist.item icon="check" :href="route('attendances.index')" :current="request()->routeIs('attendances.index')" wire:navigate>{{ __('My Attendance') }}</flux:navlist.item>
+                    </flux:navlist.group>
+
                     <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">
                         <flux:navlist.item icon="list-bullet" :href="route('leave-requests.index')" :current="request()->routeIs('leave-requests.index')" wire:navigate>{{ __('My Leave Requests') }}</flux:navlist.item>
                         <flux:navlist.item icon="calendar-days" :href="route('leave-balances.index')" :current="request()->routeIs('leave-balances.index')" wire:navigate>{{ __('Leave Balance') }}</flux:navlist.item>
@@ -78,6 +82,11 @@
                             <flux:navlist.item icon="plus-circle" :href="route('shift-assignments.create')" :current="request()->routeIs('shift-assignments.create')" wire:navigate>{{ __('Assign Shift') }}</flux:navlist.item>
                         </flux:navlist.group>
                     @endif
+
+                    <!-- Attendance Management -->
+                    <flux:navlist.group expandable :heading="__('Attendance')" class="grid">
+                        <flux:navlist.item icon="check" :href="route('attendances.index')" :current="request()->routeIs('attendances.index')" wire:navigate>{{ __('Attendance Records') }}</flux:navlist.item>
+                    </flux:navlist.group>
 
                     <!-- Leave Management -->
                     <flux:navlist.group expandable :heading="__('Leave Management')" class="grid">

@@ -80,6 +80,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
         Route::prefix('payrolls')->name('payrolls.')->group(function () {
             Route::get('/', Admin\Payrolls\Index::class)->name('index');
+            Route::get('/create', Admin\Payrolls\Create::class)->name('create');
+            Route::get('/{id}/edit', Admin\Payrolls\Edit::class)->name('edit');
             Route::get('/{id}\show', Admin\Payrolls\Show::class)->name('show');
         });
 
@@ -108,6 +110,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::prefix('leave-balances')->name('leave-balances.')->middleware('authorize.role:hr_admin')->group(function () {
             Route::get('/', Admin\LeaveBalances\Index::class)->name('index');
+        });
+
+        Route::prefix('attendances')->name('attendances.')->group(function () {
+            Route::get('/', Admin\Attendances\Index::class)->name('index');
         });
     });
 });

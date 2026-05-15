@@ -51,7 +51,7 @@ class Create extends Component
         ]);
 
         Payroll::create([
-            'company_id' => auth()->user()->company_id,
+            'company_id' => session('company_id'),
             'employee_id' => $this->employee_id,
             'year' => $this->year,
             'month' => $this->month,
@@ -69,7 +69,9 @@ class Create extends Component
     public function render()
     {
         return view('livewire.admin.payrolls.create', [
-            'employees' => Employee::where('company_id', auth()->user()->company_id)->get()
+            'employees' => Employee::whereHas('department', function($q) {
+                $q->where('company_id', session('company_id'));
+            })->get()
         ]);
     }
 }
