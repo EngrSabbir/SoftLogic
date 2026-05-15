@@ -8,6 +8,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Payroll extends Model
 {
+    protected $fillable = [
+        'company_id',
+        'employee_id',
+        'salary',
+        'bonus',
+        'deduction',
+        'net_salary',
+        'month',
+        'year',
+        'status',
+    ];
+
+    // Employee Relation
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
+    }
     public function company() : BelongsTo
     {
         return $this->belongsTo(Company::class);

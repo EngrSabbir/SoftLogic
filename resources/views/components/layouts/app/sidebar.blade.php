@@ -61,10 +61,10 @@
                         <flux:navlist.item icon="plus-circle" :href="route('contracts.create')" :current="request()->routeIs('contracts.create')" wire:navigate>{{ __('Add Contract') }}</flux:navlist.item>
                     </flux:navlist.group>
 
-                    <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
+                    {{-- <flux:navlist.group expandable :heading="__('Payroll')" class="grid">
                         <flux:navlist.item icon="banknotes" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.index')" wire:navigate>{{ __('Payroll List') }}</flux:navlist.item>
                         <flux:navlist.item icon="plus-circle" :href="route('payrolls.index')" :current="request()->routeIs('payrolls.show')" wire:navigate>{{ __('Generate Payroll') }}</flux:navlist.item>
-                    </flux:navlist.group>
+                    </flux:navlist.group> --}}
 
                     <!-- HR Admin Only -->
                     @if (auth()->user()->isHrAdmin())
